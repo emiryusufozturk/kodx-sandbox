@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kodx-sandbox"
+version = "0.6.3"
+description = "KOD-X Sandbox: yerel kodlama modellerinden eğitimsiz maksimum performans"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [{name = "Emir Yusuf Öztürk"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+kodx = "kodx.cli:main"
+
+[tool.setuptools]
+packages = ["kodx"]
+
+[project.urls]
+Homepage = "https://github.com/emiryusufozturk/kodx-sandbox"

@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# KOD-X çalışma çıktıları ve yerel ayarlar (API anahtarı içerebilir)
+calismalar/
+kodx_index*.json
+kodx.json
+kodx_modeller.json
+rapor*.json
+*.jsonl.gz
+
+# benchmark çıktıları
+sonuc_*.jsonl
+kayit_*.jsonl
+ozet_*.json
+ozet_*.png
+canli_*.log
+vllm.log
+kodx_paket/

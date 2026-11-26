@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOD-X Sandbox</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#151b23;--panel2:#1c2430;--line:#2a3441;--text:#e6edf3;--dim:#8b98a8;
+  --acc:#3fb6a8;--acc2:#2d8f84;--ok:#3fb950;--warn:#d29922;--err:#f85149;--blue:#58a6ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0 8px 0 0}
+header h1 b{color:var(--acc)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{color:var(--text);border-color:var(--line);background:var(--panel2)}
+.sag{margin-left:auto;display:flex;gap:8px;align-items:center}
+main{padding:16px;max-width:1400px;margin:0 auto}
+.sekme{display:none}.sekme.on{display:block}
+.izgara{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;align-items:start}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:900px){.izgara,.iki{grid-template-columns:1fr}}
+.kart{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.kart h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:0 0 10px;font-weight:600}
+label{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit}
+textarea{font-family:var(--mono);font-size:12.5px;min-height:90px;resize:vertical}
+input[type=checkbox]{width:auto;margin:0 8px 0 0}
+.satir{display:flex;gap:8px;align-items:center}
+.satir>*{flex:1}
+.satir>.dar{flex:0 0 auto}
+button.btn{background:var(--acc);color:#04120f;border:0;border-radius:6px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.btn:hover{background:var(--acc2)}
+button.ikincil{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.ikincil:hover{background:var(--line)}
+button.tehlike{background:#3a1d1f;color:#ffb4ae;border:1px solid #5c2b2e}
+button:disabled{opacity:.45;cursor:not-allowed}
+details{margin-top:10px}
+details summary{cursor:pointer;color:var(--dim);font-size:13px;user-select:none}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12.5px/1.45 var(--mono);margin:6px 0;max-height:520px;white-space:pre}
+.log{font:12.5px/1.5 var(--mono);max-height:480px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:60px}
+.log div{padding:1px 4px;white-space:pre-wrap;word-break:break-word}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}.blue{color:var(--blue)}.dim{color:var(--dim)}
+.rozet{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--dim);margin:0 4px 4px 0}
+.rozet.ok{color:var(--ok);border-color:#1f4d2a}.rozet.warn{color:var(--warn);border-color:#5a4214}
+.adaylar{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.aday{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+.aday b{width:46px;font-weight:500}
+.tur{width:22px;height:12px;border-radius:3px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.tur i{display:block;height:100%}
+.diff .a{color:var(--ok)}.diff .s{color:var(--err)}.diff .h{color:var(--blue)}
+.ust{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kucuk{font-size:12px;color:var(--dim)}
+.ipucu{font-size:12px;color:var(--dim);margin-top:10px}
+.ipucu a{color:var(--acc);cursor:pointer;text-decoration:underline}
+.sonuc-kart{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--bg)}
+.sonuc-kart .b{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.bos{color:var(--dim);font-style:italic;padding:6px 2px}
+.ilerleme{height:5px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:10px 0 4px}
+.ilerleme i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.alan{padding:8px 0;border-bottom:1px solid var(--line)}
+.alan:last-child{border-bottom:0}
+.alan .ad{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.alan label{margin:0 0 4px;color:var(--text);font-size:13px}
+.alan.bool label{display:flex;align-items:center}
+.onayar{display:flex;gap:8px;flex-wrap:wrap}
+.kaydet-cubugu{position:sticky;bottom:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.modal .kart{width:min(560px,92vw);max-height:80vh;overflow:auto}
+.dosya-oge{padding:5px 8px;border-radius:5px;cursor:pointer;font-family:var(--mono);font-size:13px}
+.dosya-oge:hover{background:var(--panel2)}
+#tokenUyari{display:none;background:#3a2a10;color:#ffd58a;padding:10px 16px}
+</style>
+</head>
+<body>
+<div id="tokenUyari">Token yok. Sunucunun yazdırdığı adresi (#token=… ile) aç ya da token'ı yapıştır:
+  <input id="tokenGir" style="width:280px;display:inline-block"> <button class="btn" onclick="tokenKaydet()">Kaydet</button></div>
+<header>
+  <h1><b>KOD-X</b> Sandbox</h1>
+  <nav id="nav">
+    <button data-s="coz" class="on">Çöz</button>
+    <button data-s="ajan">Ajan</button>
+    <button data-s="rag">RAG</button>
+    <button data-s="modeller">Modeller</button>
+    <button data-s="ayarlar">Ayarlar</button>
+  </nav>
+  <div class="sag"><select id="model" style="width:230px" title="Kullanılacak model"></select></div>
+</header>
+
+<main>
+<!-- ============================================================ ÇÖZ -->
+<section id="s-coz" class="sekme on">
+  <div class="izgara">
+    <div class="kart">
+      <h2>Görev</h2>
+      <textarea id="c-gorev" style="min-height:160px" placeholder="ör. roma_rakami(n) fonksiyonunu yaz: 1-3999 arası sayıyı Roma rakamına çevirsin."></textarea>
+      <details><summary>Kendi testlerim var</summary>
+        <textarea id="c-test" placeholder="from solution import *&#10;&#10;def test_ornek():&#10;    assert roma_rakami(4) == 'IV'"></textarea>
+        <div class="kucuk">Verilmezse testleri model yazar.</div>
+      </details>
+      <details><summary>Kod tabanımdan bağlam kullan (RAG)</summary>
+        <div class="satir" style="margin-top:6px"><input id="c-rag" placeholder="projem/ ya da indeks .json"><button class="ikincil btn dar" onclick="klasorSec('c-rag')">Seç</button></div>
+      </details>
+      <div class="satir" style="margin-top:14px">
+        <button class="btn" id="c-basla" onclick="cozBaslat()">Çöz</button>
+        <button class="btn tehlike dar" id="c-dur" onclick="durdur('coz')" disabled>Durdur</button>
+      </div>
+      <div class="ipucu" id="c-ozetayar"></div>
+    </div>
+    <div>
+      <div class="kart">
+        <div class="ust"><h2>İlerleme</h2><span id="c-durum" class="kucuk"></span></div>
+        <div id="c-adaylar" class="adaylar"></div>
+        <div id="c-log" class="log"><div class="dim">Görev bekleniyor…</div></div>
+      </div>
+      <div class="kart">
+        <div class="ust"><h2>Çözüm</h2><button class="ikincil btn" onclick="kopyala('c-kod')">Kopyala</button></div>
+        <div id="c-ozet"></div><pre id="c-kod"></pre>
+        <details><summary>Plan</summary><pre id="c-plan"></pre></details>
+        <details><summary>Testler</summary><pre id="c-testler"></pre></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ AJAN -->
+<section id="s-ajan" class="sekme">
+  <div class="izgara">
+    <div class="kart">
+      <h2>Proje</h2>
+      <label>Klasör</label>
+      <div class="satir"><input id="a-klasor" placeholder="projem/"><button class="ikincil btn dar" onclick="klasorSec('a-klasor')">Seç</button></div>
+      <label>Ne yapılsın?</label>
+      <textarea id="a-gorev" style="min-height:140px" placeholder="ör. utils.py'deki parse_date'e ISO 8601 desteği ekle ve test yaz."></textarea>
+      <div class="satir" style="margin-top:14px">
+        <button class="btn" id="a-basla" onclick="ajanBaslat()">Başlat</button>
+        <button class="btn tehlike dar" id="a-dur" onclick="durdur('ajan')" disabled>Durdur</button>
+      </div>
+      <div class="ipucu">Proje bir kopyada düzenlenir; değişiklikleri diff'te görüp onaylarsın. Kod her zaman sandbox'ta çalışır.</div>
+    </div>
+    <div>
+      <div class="kart"><div class="ust"><h2>Akış</h2><span id="a-durum" class="kucuk"></span></div><div id="a-log" class="log"><div class="dim">Bekleniyor…</div></div></div>
+      <div class="kart">
+        <div class="ust"><h2>Değişiklikler</h2><button class="btn" id="a-uygula" onclick="ajanUygula()" disabled>Projeye uygula</button></div>
+        <div id="a-sonuc" class="kucuk"></div>
+        <pre id="a-diff" class="diff"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ RAG -->
+<section id="s-rag" class="sekme">
+  <div class="izgara">
+    <div class="kart">
+      <h2>Kaynak</h2>
+      <div class="satir"><input id="r-kaynak" placeholder="projem/ ya da kodx_index_projem.json"><button class="ikincil btn dar" onclick="klasorSec('r-kaynak')">Seç</button></div>
+      <details><summary>İndeksleme seçenekleri</summary>
+        <label style="display:flex;align-items:center;color:var(--text)"><input type="checkbox" id="r-embed">Embedding de oluştur (Ayarlar'da embed modeli gerekli)</label>
+        <label style="display:flex;align-items:center;color:var(--text)"><input type="checkbox" id="r-baglam">Model her parçaya bağlam yazsın (yavaş, daha isabetli)</label>
+      </details>
+      <button class="ikincil btn" style="margin-top:10px;width:100%" onclick="indeksle()">İndeksle / güncelle</button>
+      <div class="ilerleme"><i id="r-bar"></i></div><div id="r-idurum" class="kucuk"></div>
+      <label style="margin-top:16px">Sorgu</label>
+      <input id="r-sorgu" placeholder="retry dekoratörü nerede?" onkeydown="if(event.key==='Enter')ara()">
+      <label style="display:flex;align-items:center;color:var(--text);margin-top:10px"><input type="checkbox" id="r-llm" checked>Model adımlarını kullan (Ayarlar → RAG)</label>
+      <button class="btn" style="margin-top:10px;width:100%" onclick="ara()">Ara</button>
+    </div>
+    <div class="kart"><h2>Sonuçlar</h2><div id="r-kayit" class="kucuk"></div><div id="r-sonuc"><div class="bos">—</div></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ MODELLER -->
+<section id="s-modeller" class="sekme">
+  <div class="izgara">
+    <div class="kart">
+      <h2>Model ekle / düzenle</h2>
+      <label>Ad (senin vereceğin isim)</label><input id="m-ad" placeholder="coder-pro">
+      <label>Sunucu adresi</label><input id="m-url" value="http://localhost:11434/v1">
+      <label>Model (sunucudaki ad ya da HF yolu)</label>
+      <div class="satir"><input id="m-model" list="m-liste" placeholder="qwen2.5-coder:7b"><button class="ikincil btn dar" onclick="kesfet()">Keşfet</button></div>
+      <datalist id="m-liste"></datalist>
+      <label>Düşünen model mi? (&lt;think&gt; üretir)</label>
+      <select id="m-dusun"><option value="otomatik">otomatik (isimden tahmin)</option><option value="var">evet</option><option value="yok">hayır</option></select>
+      <details><summary>Gelişmiş</summary>
+        <label>Tip</label><select id="m-tip"><option value="openai">openai (her uç nokta)</option><option value="transformers">transformers (süreç içi, GPU)</option></select>
+        <label>API anahtarı (öneri: env:DEGISKEN_ADI)</label><input id="m-key" placeholder="env:DEEPSEEK_API_KEY">
+        <label>LoRA adaptörü (transformers)</label><input id="m-lora" placeholder="/content/lora">
+        <div class="satir">
+          <div><label>Bağlam (token)</label><input id="m-ctx" type="number" value="16384"></div>
+          <div><label>Max cevap</label><input id="m-tok" type="number" value="4096"></div>
+          <div><label>Sıcaklık</label><input id="m-sic" type="number" step="0.05" value="0.2"></div>
+        </div>
+        <label style="display:flex;align-items:center;color:var(--text);margin-top:12px"><input type="checkbox" id="m-sys" checked>System rolünü destekliyor</label>
+        <label style="display:flex;align-items:center;color:var(--text)"><input type="checkbox" id="m-native">Native araç çağrısı (tools) destekliyor</label>
+        <div class="satir">
+          <div><label>Embedding modeli</label><input id="m-embed" placeholder="nomic-embed-text"></div>
+          <div><label>Reranker</label><input id="m-rerank" placeholder="bge-reranker-v2-m3"></div>
+        </div>
+        <label>Extra (JSON, sunucuya aynen gider)</label>
+        <textarea id="m-extra" style="min-height:60px" placeholder='{"chat_template_kwargs": {"enable_thinking": false}}'></textarea>
+        <label>Notlar</label><input id="m-not">
+      </details>
+      <div class="satir" style="margin-top:14px"><button class="btn" onclick="modelKaydet()">Kaydet</button><button class="ikincil btn dar" onclick="formTemizle()">Temizle</button></div>
+    </div>
+    <div class="kart"><h2>Kayıtlı modeller</h2><div id="m-kayitli"><div class="bos">—</div></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ AYARLAR -->
+<section id="s-ayarlar" class="sekme">
+  <div class="kart">
+    <h2>Hazır ayar ile başla</h2>
+    <div class="onayar">
+      <button class="ikincil btn" onclick="onAyar('hizli')">Hızlı</button>
+      <button class="ikincil btn" onclick="onAyar('dengeli')">Dengeli</button>
+      <button class="ikincil btn" onclick="onAyar('maksimum')">Maksimum</button>
+    </div>
+    <div class="ipucu">Hazır ayar formu doldurur; sonra istediğin alanı değiştirip kaydet. Ayarlar <span id="ay-dosya"></span> dosyasına yazılır, CLI da aynı dosyayı kullanır.</div>
+  </div>
+  <div id="ay-gruplar" class="iki"></div>
+  <div class="kaydet-cubugu"><span id="ay-durum" class="kucuk">Değişiklik yok</span>
+    <div class="satir dar"><button class="ikincil btn" onclick="ayarlariYukle()">Geri al</button><button class="btn" onclick="ayarlariKaydet()">Kaydet</button></div></div>
+
+  <div class="kart" style="margin-top:14px">
+    <h2>System prompt'lar</h2>
+    <select id="p-sec" onchange="promptGoster()"></select>
+    <div id="p-aciklama" class="kucuk" style="margin-top:6px"></div>
+    <textarea id="p-metin" style="min-height:280px;margin-top:8px"></textarea>
+    <div class="satir" style="margin-top:10px">
+      <button class="btn" onclick="promptKaydet()">Kaydet</button>
+      <button class="ikincil btn dar" onclick="promptSifirla()">Varsayılana dön</button>
+    </div>
+    <div class="ipucu">● işaretliler değiştirilmiş. Prompt'lar İngilizce çünkü yerel kodlama modelleri talimatlara İngilizcede daha tutarlı uyuyor; istersen Türkçe dene.</div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="kart"><div class="ust"><h2>Klasör seç</h2><button class="ikincil btn" onclick="modalKapat()">Kapat</button></div>
+  <div id="md-yol" class="kucuk"></div><div id="md-liste"></div>
+  <button class="btn" style="margin-top:10px" onclick="modalSec()">Bu klasörü seç</button></div></div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- temel
+let TOKEN = "";
+(function(){
+  const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  TOKEN = h.get("token") || q.get("token") || "";
+  try { if (TOKEN) sessionStorage.setItem("kodx_token", TOKEN); else TOKEN = sessionStorage.getItem("kodx_token") || ""; } catch(e) {}
+  if (!TOKEN) document.getElementById("tokenUyari").style.display = "block";
+})();
+function tokenKaydet(){ TOKEN = $("tokenGir").value.trim(); try{sessionStorage.setItem("kodx_token", TOKEN);}catch(e){} $("tokenUyari").style.display="none"; baslangic(); }
+
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...cocuk){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v);
+  }
+  for (const c of cocuk.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+async function api(yol, govde, method){
+  const r = await fetch(yol, {method: method || (govde ? "POST" : "GET"),
+    headers: {"Content-Type":"application/json","X-KodX-Token":TOKEN}, body: govde ? JSON.stringify(govde) : undefined});
+  const j = await r.json().catch(() => ({hata: "Geçersiz yanıt"}));
+  if (!r.ok) throw new Error(j.hata || r.statusText);
+  return j;
+}
+function hata(e){ alert("Hata: " + (e.message || e)); }
+function kopyala(id){ navigator.clipboard?.writeText($(id).textContent); }
+function sekmeAc(ad){ document.querySelector(`#nav button[data-s=${ad}]`).click(); }
+
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".sekme").forEach(s => s.classList.toggle("on", s.id === "s-" + b.dataset.s));
+  if (b.dataset.s === "modeller") modelleriYukle();
+  if (b.dataset.s === "ayarlar") { ayarlariYukle(); promptlariYukle(); }
+  if (b.dataset.s === "coz") ozetAyarGoster();
+});
+
+let AYAR = {};   // ad -> değer (kayıtlı)
+async function baslangic(){
+  try { await ayarlariYukle(); await modelleriYukle(); ozetAyarGoster(); }
+  catch(e) { if (TOKEN) hata(e); }
+}
+function ozetAyarGoster(){
+  if (!AYAR.effort) return;
+  $("c-ozetayar").replaceChildren(`Ayarlar: ${AYAR.n_candidates} aday · ${AYAR.max_fix_rounds} debug turu` +
+    `${AYAR.plan ? " · plan" : ""}${AYAR.kumeleme ? " · kümeleme" : ""}${AYAR.verify ? " · doğrulama" : ""} · `,
+    el("a", {onclick: () => sekmeAc("ayarlar")}, "değiştir"));
+}
+
+// ---------------------------------------------------------------- model seçimi
+let KAYITLI = [];
+async function modelleriYukle(){
+  const j = await api("/api/modeller"); KAYITLI = j.modeller;
+  const sec = $("model");
+  const secenekler = KAYITLI.map(m => el("option", {value:m.ad}, m.ad));
+  if (AYAR.model && !KAYITLI.some(m => m.ad === AYAR.model)) secenekler.push(el("option", {value:AYAR.model}, AYAR.model + " (ham)"));
+  secenekler.push(el("option", {value:"__ham__"}, "+ sunucudaki bir model adı gir…"));
+  if (!KAYITLI.length && !AYAR.model) secenekler.unshift(el("option", {value:""}, "önce model ekle"));
+  sec.replaceChildren(...secenekler);
+  sec.value = AYAR.model || (KAYITLI[0] ? KAYITLI[0].ad : "");
+  if (!AYAR.model && KAYITLI[0]) {   // varsayılan model yoksa ilk kayıtlıyı varsayılan yap
+    api("/api/ayarlar", {degerler: {model: KAYITLI[0].ad}}).then(() => {
+      AYAR.model = KAYITLI[0].ad; if ($("ay-model")) $("ay-model").value = AYAR.model; }).catch(() => {});
+  }
+  if (!KAYITLI.length) $("m-kayitli").replaceChildren(el("div", {class:"bos"}, "Kayıtlı model yok. Soldan ekle."));
+  else $("m-kayitli").replaceChildren(...KAYITLI.map(m => el("div", {class:"sonuc-kart"},
+      el("div", {class:"ust"}, el("b", {}, m.ad),
+         el("span", {}, el("span", {class:"rozet"}, m.tip), el("span", {class:"rozet"}, "düşünme: " + m.dusunme),
+            m.native_tools ? el("span", {class:"rozet ok"}, "native tools") : null)),
+      el("div", {class:"kucuk"}, `${m.model}  @  ${m.tip === "openai" ? m.base_url : "süreç içi"}${m.lora ? "  + LoRA" : ""}`),
+      el("div", {class:"satir", style:"margin-top:8px"},
+         el("button", {class:"ikincil btn", onclick: () => modelDene(m.ad)}, "Dene"),
+         el("button", {class:"ikincil btn", onclick: () => modelDuzenle(m)}, "Düzenle"),
+         el("button", {class:"tehlike btn", onclick: () => modelSil(m.ad)}, "Sil")),
+      el("div", {class:"kucuk", id:"dene-" + m.ad, style:"margin-top:6px"}))));
+}
+$("model").onchange = async () => {
+  let m = $("model").value;
+  if (m === "__ham__") { m = (prompt("Sunucudaki model adı (Ayarlar'daki sunucu adresi kullanılır):") || "").trim(); if (!m) { $("model").value = AYAR.model || ""; return; } }
+  try { await api("/api/ayarlar", {degerler: {model: m}}); AYAR.model = m; await modelleriYukle(); } catch(e){ hata(e); }
+};
+function seciliModel(){
+  const m = $("model").value;
+  if (!m || m === "__ham__") { hata("Önce sağ üstten bir model seç (ya da Modeller sekmesinden ekle)."); return ""; }
+  return m;
+}
+
+// ---------------------------------------------------------------- modeller sekmesi
+async function kesfet(){
+  try { const j = await api("/api/modeller/kesfet", {base_url: $("m-url").value, api_key: $("m-key").value});
+        $("m-liste").replaceChildren(...j.modeller.map(m => el("option", {value:m})));
+        $("m-model").focus(); $("m-model").placeholder = j.modeller.length + " model bulundu, yazmaya başla";
+  } catch(e){ hata(e); }
+}
+async function modelKaydet(){
+  let extra = {};
+  try { extra = $("m-extra").value.trim() ? JSON.parse($("m-extra").value) : {}; } catch(e){ return hata("Extra geçerli JSON değil"); }
+  const g = {ad: $("m-ad").value.trim(), tip: $("m-tip").value, base_url: $("m-url").value.trim(),
+    model: $("m-model").value.trim(), api_key: $("m-key").value.trim(), lora: $("m-lora").value.trim() || null,
+    dusunme: $("m-dusun").value, system_rolu: $("m-sys").checked, native_tools: $("m-native").checked,
+    max_context: +$("m-ctx").value, max_tokens: +$("m-tok").value, sicaklik: +$("m-sic").value,
+    embed_model: $("m-embed").value.trim() || null, rerank_model: $("m-rerank").value.trim() || null,
+    extra, notlar: $("m-not").value};
+  if (!g.ad) return hata("Ad gerekli");
+  try {
+    await api("/api/modeller", g);
+    if (!AYAR.model) { await api("/api/ayarlar", {degerler: {model: g.ad}}); AYAR.model = g.ad; }
+    await modelleriYukle();
+  } catch(e){ hata(e); }
+}
+function modelDuzenle(m){
+  $("m-ad").value = m.ad; $("m-tip").value = m.tip; $("m-url").value = m.base_url; $("m-model").value = m.model;
+  $("m-key").value = m.api_key || ""; $("m-lora").value = m.lora || ""; $("m-dusun").value = m.dusunme;
+  $("m-sys").checked = m.system_rolu; $("m-native").checked = m.native_tools; $("m-ctx").value = m.max_context;
+  $("m-tok").value = m.max_tokens; $("m-sic").value = m.sicaklik; $("m-embed").value = m.embed_model || "";
+  $("m-rerank").value = m.rerank_model || ""; $("m-extra").value = Object.keys(m.extra||{}).length ? JSON.stringify(m.extra) : "";
+  $("m-not").value = m.notlar || "";
+}
+function formTemizle(){ ["m-ad","m-model","m-key","m-lora","m-embed","m-rerank","m-extra","m-not"].forEach(i => $(i).value = ""); }
+async function modelSil(ad){ if (!confirm(ad + " silinsin mi?")) return; await api("/api/modeller/" + encodeURIComponent(ad), null, "DELETE"); modelleriYukle(); }
+async function modelDene(ad){
+  const k = $("dene-" + ad); k.textContent = "deneniyor…";
+  try { const j = await api("/api/modeller/dene", {ad}); k.textContent = `✓ ${j.sure} sn: ${j.cevap.slice(0, 120)}`; k.className = "kucuk ok"; }
+  catch(e){ k.textContent = "✗ " + e.message; k.className = "kucuk err"; }
+}
+
+// ---------------------------------------------------------------- olay akışı
+const AKTIF = {};
+function akisBaglan(id, tur, isle, bitince){
+  AKTIF[tur] = id;
+  const es = new EventSource(`/api/is/${id}/akis?token=${encodeURIComponent(TOKEN)}&from=0`);
+  es.onmessage = m => { const o = JSON.parse(m.data); if (o.tip === "_son") { es.close(); bitince(o.veri); } else isle(o); };
+}
+function logEkle(kutu, metin, sinif){ const k = $(kutu); k.append(el("div", {class: sinif || ""}, metin)); k.scrollTop = k.scrollHeight; }
+async function durdur(tur){ if (AKTIF[tur]) await api(`/api/is/${AKTIF[tur]}/durdur`, {}); }
+
+// ---------------------------------------------------------------- ÇÖZ
+const ADAY = {};
+function adayCiz(){
+  $("c-adaylar").replaceChildren(...Object.keys(ADAY).sort((a,b) => a-b).map(i => el("div", {class:"aday"}, el("b", {}, "#" + i),
+    ...ADAY[i].turlar.map(s => el("span", {class:"tur", title: Math.round(s*100) + "%"},
+      el("i", {style:`width:${Math.max(s*100, 8)}%;background:${s>=1?"var(--ok)":s>0?"var(--warn)":"var(--err)"}`}))),
+    el("span", {}, ADAY[i].not || ""))));
+}
+function cozOlay(o){
+  const v = o.veri;
+  const f = {
+    bilgi: () => [v.mesaj, "dim"],
+    arastirma_tur: () => [`🔎 Araştırma ${v.tur}: ${v.sorgular.join(" · ")} → ${v.bulunan} parça`, "blue"],
+    netlestirme: () => ["🔍 Belirsizlikler çözüldü", "dim"],
+    ek_aday: () => [`➕ Hiçbir aday tam geçemedi: en fazla ${v.en_fazla} ek aday`, "warn"],
+    plan: () => { $("c-plan").textContent = v.plan; return ["🧭 Plan yazıldı", "dim"]; },
+    testler: () => { $("c-testler").textContent = v.testler || ""; return [`🧪 ${v.adet} test (${v.kaynak === "kullanici" ? "seninkiler" : v.kaynak === "model" ? "model yazdı" : "yok"})`, "blue"]; },
+    aday_basla: () => { ADAY[v.aday] = {turlar: []}; adayCiz(); return [`✏️ Aday #${v.aday} yazılıyor (sıcaklık ${v.sicaklik})`]; },
+    calistirma: () => { (ADAY[v.aday] ||= {turlar:[]}).turlar.push(v.skor); adayCiz(); $("c-kod").textContent = v.kod;
+      return [`   ▶ #${v.aday}: ${v.gecen}/${v.toplam} test`, v.skor>=1?"ok":v.skor>0?"warn":"err"]; },
+    debug: () => [`   🔧 ${v.kok_neden || "düzeltiliyor"}`, "dim"],
+    takildi: () => { if (ADAY[v.aday]) { ADAY[v.aday].not = v.neden; adayCiz(); } return null; },
+    erken_durdu: () => [`✓ Aday #${v.aday} tüm testleri geçti`, "ok"],
+    supheli_test: () => [`⚠️ Yanlış görünen testler sayılmadı: ${v.testler.join(", ")}`, "warn"],
+    kumeleme: () => [`🧬 Adaylar ${v.girdi} ayırt edici girdiyle karşılaştırıldı → kümeler ${v.kumeler.join("/")}`, "blue"],
+    secim: () => [`🏆 Aday #${v.aday} seçildi (${v.yontem})`],
+    dogrulama: () => [`🔍 Kontrol: ${v.karar}${v.sorunlar?.length ? ": " + v.sorunlar.join("; ") : ""}`, v.karar === "PASS" ? "ok" : "warn"],
+    bitti: () => { $("c-kod").textContent = v.kod;
+      $("c-ozet").replaceChildren(el("span", {class:"rozet " + (v.skor>=1?"ok":"warn")}, v.skor>=1 ? "BAŞARILI" : "KISMİ"),
+        el("span", {class:"rozet"}, `${v.gecen}/${v.toplam} test`), el("span", {class:"rozet"}, `${v.cagri} model çağrısı`),
+        el("span", {class:"rozet"}, `${v.prompt_token + v.uretim_token} token`), el("span", {class:"rozet"}, `${v.sure_sn} sn`));
+      return null; },
+  }[o.tip];
+  const r = f && f();
+  if (r) logEkle("c-log", r[0], r[1]);
+}
+async function cozBaslat(){
+  const gorev = $("c-gorev").value.trim(); if (!gorev) return hata("Görev boş");
+  const model = seciliModel(); if (!model) return;
+  for (const k in ADAY) delete ADAY[k]; adayCiz();
+  $("c-log").replaceChildren(); ["c-kod","c-plan","c-testler"].forEach(i => $(i).textContent = ""); $("c-ozet").replaceChildren();
+  try {
+    const j = await api("/api/coz", {gorev, testler: $("c-test").value, model, rag: $("c-rag").value.trim() || null});
+    $("c-basla").disabled = true; $("c-dur").disabled = false; $("c-durum").textContent = "çalışıyor…";
+    akisBaglan(j.is, "coz", cozOlay, s => { $("c-basla").disabled = false; $("c-dur").disabled = true;
+      $("c-durum").textContent = {bitti:"bitti", iptal:"durduruldu", hata:"hata"}[s.durum] || s.durum;
+      if (s.hata) logEkle("c-log", "✗ " + s.hata, "err"); });
+  } catch(e){ hata(e); }
+}
+
+// ---------------------------------------------------------------- AJAN
+function ajanOlay(o){
+  const v = o.veri;
+  if (o.tip === "ajan_basla") logEkle("a-log", `▶ ${v.yerinde ? "Dosyalar DOĞRUDAN düzenleniyor" : "Kopyada çalışılıyor"} (${v.protokol} protokol)`, "dim");
+  else if (o.tip === "ajan_dusunce") logEkle("a-log", `💭 ${v.metin}`);
+  else if (o.tip === "ajan_arac") logEkle("a-log", `🔧 ${v.ozet}`, "blue");
+  else if (o.tip === "ajan_gozlem") { $("a-log").append(el("details", {style:"margin:0 0 2px 16px"}, el("summary", {}, `çıktı (${v.metin.length} karakter)`), el("pre", {}, v.metin))); $("a-log").scrollTop = $("a-log").scrollHeight; }
+  else if (o.tip === "ajan_bitti") {
+    logEkle("a-log", `■ ${v.bitti ? "Bitti" : "Durdu"}: ${v.adim} adım, ${v.cagri} model çağrısı, ${v.sure_sn} sn`, v.bitti ? "ok" : "warn");
+    $("a-diff").replaceChildren(...(v.diff || "(değişiklik yok)").split("\n").map(s =>
+      el("div", {class: /^(\+\+\+|---|@@)/.test(s) ? "h" : s.startsWith("+") ? "a" : s.startsWith("-") ? "s" : ""}, s || " ")));
+    $("a-sonuc").replaceChildren(el("div", {style:"color:var(--text)"}, v.ozet), v.degisenler.length ? "Değişen: " + v.degisenler.join(", ") : "Değişen dosya yok");
+    $("a-uygula").disabled = !v.degisenler.length || AYAR.ajan_yerinde;
+  }
+}
+async function ajanBaslat(){
+  const gorev = $("a-gorev").value.trim(), klasor = $("a-klasor").value.trim();
+  if (!gorev || !klasor) return hata("Klasör ve istek gerekli");
+  const model = seciliModel(); if (!model) return;
+  $("a-log").replaceChildren(); $("a-diff").replaceChildren(); $("a-sonuc").replaceChildren(); $("a-uygula").disabled = true;
+  try {
+    const j = await api("/api/ajan", {gorev, klasor, model});
+    $("a-basla").disabled = true; $("a-dur").disabled = false; $("a-durum").textContent = "çalışıyor…";
+    akisBaglan(j.is, "ajan", ajanOlay, s => { $("a-basla").disabled = false; $("a-dur").disabled = true;
+      $("a-durum").textContent = s.durum; if (s.hata) logEkle("a-log", "✗ " + s.hata, "err"); });
+  } catch(e){ hata(e); }
+}
+async function ajanUygula(){
+  if (!confirm("Değişiklikler orijinal klasöre yazılsın mı?")) return;
+  try { const j = await api(`/api/is/${AKTIF.ajan}/uygula`, {}); alert("Yazıldı: " + (j.aktarilan.join(", ") || "yok")); $("a-uygula").disabled = true; }
+  catch(e){ hata(e); }
+}
+
+// ---------------------------------------------------------------- RAG
+async function indeksle(){
+  const k = $("r-kaynak").value.trim(); if (!k) return hata("Klasör seç");
+  if (k.endsWith(".json")) return hata("İndekslemek için bir klasör seç (indeks dosyası zaten hazır).");
+  const g = {klasor: k, embed: $("r-embed").checked, baglam_llm: $("r-baglam").checked};
+  if (g.baglam_llm || g.embed) { g.model = seciliModel(); if (!g.model) return; }
+  try {
+    const j = await api("/api/indeksle", g); $("r-idurum").textContent = "başladı…"; $("r-bar").style.width = "0";
+    akisBaglan(j.is, "indeks", o => { if (o.tip === "ilerleme") { $("r-bar").style.width = (100*o.veri.i/Math.max(1,o.veri.n)) + "%"; $("r-idurum").textContent = `${o.veri.asama}: ${o.veri.i}/${o.veri.n}`; } },
+      async s => { if (s.hata) return $("r-idurum").textContent = "✗ " + s.hata;
+        const d = await api(`/api/is/${AKTIF.indeks}`); $("r-bar").style.width = "100%";
+        $("r-idurum").textContent = `✓ ${d.sonuc.parca} parça, ${d.sonuc.dosya} dosya → ${d.sonuc.cikti}`;
+        $("r-kaynak").value = d.sonuc.cikti; $("c-rag").value = d.sonuc.cikti; });
+  } catch(e){ hata(e); }
+}
+async function ara(){
+  const g = {rag: $("r-kaynak").value.trim(), sorgu: $("r-sorgu").value.trim()};
+  if (!g.rag || !g.sorgu) return hata("Kaynak ve sorgu gerekli");
+  if ($("r-llm").checked) { g.model = seciliModel(); if (!g.model) return; }
+  else g.ayarlar = {rag_multi_query: false, rag_hyde: false, rag_rerank: "yok"};
+  $("r-sonuc").replaceChildren(el("div", {class:"bos"}, "aranıyor…"));
+  try {
+    const j = await api("/api/ara", g); const k = j.kayit;
+    $("r-kayit").textContent = `${k.sorgular.length} sorgu · ${k.havuz} aday · rerank: ${k.rerank || "yok"}${k.graf.length ? " · +" + k.graf.length + " graf" : ""}`;
+    $("r-sonuc").replaceChildren(...(j.sonuclar.length ? j.sonuclar.map(s => el("div", {class:"sonuc-kart"},
+      el("div", {class:"ust"}, el("span", {class:"b"}, s.baslik), s.neden.startsWith("graf") ? el("span", {class:"rozet"}, s.neden) : null),
+      el("pre", {}, s.metin))) : [el("div", {class:"bos"}, "Sonuç yok")]));
+  } catch(e){ hata(e); $("r-sonuc").replaceChildren(el("div", {class:"bos"}, "—")); }
+}
+
+// ---------------------------------------------------------------- AYARLAR
+let SEMA = [], EFOR = {};
+async function ayarlariYukle(){
+  const j = await api("/api/ayarlar"); SEMA = j.sema; EFOR = j.efor_detay; $("ay-dosya").textContent = j.dosya;
+  AYAR = Object.fromEntries(SEMA.map(a => [a.ad, a.deger]));
+  const gruplar = {};
+  for (const a of SEMA) (gruplar[a.grup] ||= []).push(a);
+  $("ay-gruplar").replaceChildren(...Object.entries(gruplar).map(([grup, alanlar]) =>
+    el("div", {class:"kart"}, el("h2", {}, grup), ...alanlar.map(alanCiz))));
+  $("ay-durum").textContent = "Değişiklik yok";
+}
+function alanCiz(a){
+  const id = "ay-" + a.ad;
+  let girdi;
+  if (a.tip === "bool") {
+    girdi = el("input", {type:"checkbox", id}); girdi.checked = !!a.deger;
+    return el("div", {class:"alan bool"}, el("label", {}, girdi, a.aciklama), el("div", {class:"ad"}, a.ad));
+  }
+  if (a.tip === "secim") { girdi = el("select", {id}, ...a.secenekler.map(s => el("option", {value:s}, s))); girdi.value = a.deger; }
+  else if (a.tip === "liste") girdi = el("input", {id, value: (a.deger || []).join(", ")});
+  else girdi = el("input", {id, type: a.tip === "str" ? "text" : "number", step: a.tip === "float" ? "any" : "1", value: a.deger ?? ""});
+  return el("div", {class:"alan"}, el("label", {for: id}, a.aciklama), girdi, el("div", {class:"ad"}, a.ad));
+}
+document.addEventListener("input", e => { if (e.target.id?.startsWith("ay-")) $("ay-durum").textContent = "Kaydedilmemiş değişiklik var"; });
+document.addEventListener("change", e => { if (e.target.id?.startsWith("ay-")) $("ay-durum").textContent = "Kaydedilmemiş değişiklik var"; });
+function onAyar(ad){
+  const d = EFOR[ad] || {};
+  for (const [k, v] of Object.entries({...d, effort: ad})) {
+    const g = $("ay-" + k); if (!g) continue;
+    if (g.type === "checkbox") g.checked = !!v; else g.value = Array.isArray(v) ? v.join(", ") : v;
+  }
+  $("ay-durum").textContent = `"${ad}" ön ayarı forma uygulandı, kaydetmeyi unutma`;
+}
+async function ayarlariKaydet(){
+  const degerler = {};
+  for (const a of SEMA) {
+    const g = $("ay-" + a.ad); if (!g) continue;
+    const yeni = g.type === "checkbox" ? g.checked : g.value;
+    const eski = a.tip === "liste" ? (a.deger || []).join(", ") : a.tip === "bool" ? !!a.deger : String(a.deger ?? "");
+    if (String(yeni) !== String(eski)) degerler[a.ad] = yeni;
+  }
+  if (!Object.keys(degerler).length) return $("ay-durum").textContent = "Değişiklik yok";
+  try { await api("/api/ayarlar", {degerler}); await ayarlariYukle(); await modelleriYukle(); ozetAyarGoster();
+        $("ay-durum").textContent = `✓ Kaydedildi (${Object.keys(degerler).length} alan)`; }
+  catch(e){ hata(e); }
+}
+
+// ---------------------------------------------------------------- PROMPT'LAR
+let PVAR = {}, POZEL = {};
+const P_ACIKLAMA = {
+  planner: "Kodlamadan önce plan yazar", coder: "Çözümü yazar", coder_reason: "Düşünmeyen modellere eklenen kısa akıl yürütme talimatı",
+  test_writer: "Test yazar", debugger: "Başarısız testleri ve çalışma izini okuyup düzeltir",
+  debug_pivot: "Debug ilerlemezse: farklı algoritmayla baştan yaz uyarısı",
+  aday_basit: "Aday havuzu: en basit / standart kütüphane yaklaşımı", aday_alternatif: "Aday havuzu: plandan farklı algoritma", verifier: "Son kontrolü yapan eleştirmen",
+  distinguish_inputs: "Adayları ayıracak girdiler yazar (kümeleme)", adjudicate: "Kümeler anlaşamazsa hakemlik yapar",
+  research_queries: "RAG araştırması için sorgu üretir", research_notes: "Bulunan parçalardan not çıkarır",
+  rag_multi_query: "Arama sorgusunu 3 farklı şekilde yazar", rag_hyde: "Varsayımsal kod yazar (HyDE)",
+  rag_rerank: "Bulunan parçaları sıralar", rag_context: "İndekslerken parçalara bağlam yazar",
+  agent: "Ajanın ana talimatı, {tool_protocol} yer tutucusu kalmalı", agent_text_protocol: "Araç çağrı biçimi, {tool_list} yer tutucusu kalmalı",
+};
+async function promptlariYukle(){
+  const j = await api("/api/promptlar"); PVAR = j.varsayilan; POZEL = j.ozel;
+  const sec = $("p-sec"), onceki = sec.value;
+  sec.replaceChildren(...Object.keys(PVAR).map(k => el("option", {value:k}, (k in POZEL ? "● " : "") + k)));
+  sec.value = onceki && PVAR[onceki] ? onceki : "coder";
+  promptGoster();
+}
+function promptGoster(){ const k = $("p-sec").value; $("p-metin").value = POZEL[k] ?? PVAR[k]; $("p-aciklama").textContent = P_ACIKLAMA[k] || ""; }
+async function promptKaydet(){ try { await api("/api/promptlar", {anahtar: $("p-sec").value, metin: $("p-metin").value}); await promptlariYukle(); } catch(e){ hata(e); } }
+async function promptSifirla(){ try { await api("/api/promptlar", {anahtar: $("p-sec").value, metin: null}); await promptlariYukle(); } catch(e){ hata(e); } }
+
+// ---------------------------------------------------------------- klasör seçici
+let MODAL_HEDEF = null, MODAL_YOL = ".";
+async function klasorSec(hedef){ MODAL_HEDEF = hedef; $("modal").classList.add("on"); await modalGit("."); }
+async function modalGit(yol){
+  try {
+    const j = await api("/api/dosyalar?yol=" + encodeURIComponent(yol)); MODAL_YOL = j.yol; $("md-yol").textContent = "📁 " + j.yol;
+    const ust = j.yol === "." ? [] : [el("div", {class:"dosya-oge", onclick: () => modalGit(j.yol.split("/").slice(0, -1).join("/") || ".")}, "⬆ ..")];
+    $("md-liste").replaceChildren(...ust, ...j.ogeler.map(o => el("div", {class:"dosya-oge",
+      onclick: () => o.klasor ? modalGit(o.yol) : (($(MODAL_HEDEF).value = o.yol), modalKapat())}, (o.klasor ? "📁 " : "📄 ") + o.ad)));
+  } catch(e){ hata(e); }
+}
+function modalSec(){ $(MODAL_HEDEF).value = MODAL_YOL; modalKapat(); }
+function modalKapat(){ $("modal").classList.remove("on"); }
+
+baslangic();
+</script>
+</body>
+</html>

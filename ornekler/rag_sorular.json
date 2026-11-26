@@ -1,0 +1,12 @@
+[
+  {"soru": "adaylar arasında ayırt edici girdilerle davranışsal seçim", "beklenen": ["secim.py::davranissal_secim"]},
+  {"soru": "başarısız assert için gelen ve beklenen değerleri göster", "beklenen": ["sandbox.py"]},
+  {"soru": "yol çalışma alanı dışına çıkıyor mu kontrol et", "beklenen": ["araclar.py::CalismaAlani"]},
+  {"soru": "reciprocal rank fusion ile sıralamaları birleştir", "beklenen": ["rag.py::rrf"]},
+  {"soru": "HumanEval görevini KOD-X formatına dönüştür", "beklenen": ["benchmark.py::humaneval_donustur"]},
+  {"soru": "düşünen modelin think bloklarını temizle", "beklenen": ["llm.py::strip_think"]},
+  {"soru": "API anahtarını ortam değişkeninden oku", "beklenen": ["providers.py::ModelKaydi"]},
+  {"soru": "bağlam dolunca eski araç çıktılarını kısalt", "beklenen": ["ajan.py::_bagami_sikistir"]},
+  {"soru": "hiçbir adayın geçemediği testleri şüpheli say", "beklenen": ["cozucu.py::_supheli_testler"]},
+  {"soru": "alaka ile çeşitlilik arasında denge kuran seçim", "beklenen": ["retriever.py::_mmr"]}
+]
