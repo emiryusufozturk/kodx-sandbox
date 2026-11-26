@@ -1,5 +1,7 @@
 # KOD-X Sandbox
 
+By **[Emir Yusuf Öztürk](https://github.com/emiryusufozturk)**, a 14-year-old independent AI developer from Turkey 🇹🇷 · Geliştiren: **Emir Yusuf Öztürk**, 14 yaşında bağımsız yapay zekâ geliştiricisi.
+
 **Get the most out of your local coding model, without any training.**
 
 **Seçtiğin kodlama modelini hiç eğitmeden, sonuna kadar kullan.**
